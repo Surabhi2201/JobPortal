@@ -7,16 +7,19 @@ import { Provider } from 'react-redux'
 import store from './redux/store.js'
 import { persistStore } from 'redux-persist'
 import { PersistGate } from 'redux-persist/integration/react'
+import { ThemeProvider } from 'next-themes'
 
 const persistor = persistStore(store);
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
-        <App />
-        <Toaster />
-      </PersistGate>
-    </Provider>
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+      <Provider store={store}>
+        <PersistGate loading={null} persistor={persistor}>
+          <App />
+          <Toaster richColors position="bottom-right" />
+        </PersistGate>
+      </Provider>
+    </ThemeProvider>
   </React.StrictMode>,
 )

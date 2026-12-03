@@ -1,72 +1,139 @@
-import React, { useState } from 'react'
-import Navbar from './shared/Navbar'
-import { Avatar, AvatarImage } from './ui/avatar'
-import { Button } from './ui/button'
-import { Contact, Mail, Pen } from 'lucide-react'
-import { Badge } from './ui/badge'
-import { Label } from './ui/label'
-import AppliedJobTable from './AppliedJobTable'
-import UpdateProfileDialog from './UpdateProfileDialog'
-import { useSelector } from 'react-redux'
-import useGetAppliedJobs from '@/hooks/useGetAppliedJobs'
-
-// const skills = ["Html", "Css", "Javascript", "Reactjs"]
-const isResume = true;
+import React, { useState } from "react";
+import Navbar from "./shared/Navbar";
+import Footer from "./shared/Footer";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { Button } from "./ui/button";
+import { Bookmark, Contact, ExternalLink, FileText, Mail, Pen } from "lucide-react";
+import { Badge } from "./ui/badge";
+import AppliedJobTable from "./AppliedJobTable";
+import UpdateProfileDialog from "./UpdateProfileDialog";
+import { useSelector } from "react-redux";
+import useGetAppliedJobs from "@/hooks/useGetAppliedJobs";
+import { getInitials } from "@/lib/formatters";
+import { Link } from "react-router-dom";
 
 const Profile = () => {
     useGetAppliedJobs();
     const [open, setOpen] = useState(false);
-    const {user} = useSelector(store=>store.auth);
+    const { user } = useSelector((store) => store.auth);
+    const { allAppliedJobs } = useSelector((store) => store.job);
 
     return (
-        <div>
+        <div className="min-h-screen flex flex-col bg-background">
             <Navbar />
-            <div className='max-w-4xl mx-auto bg-white border border-gray-200 rounded-2xl my-5 p-8'>
-                <div className='flex justify-between'>
-                    <div className='flex items-center gap-4'>
-                        <Avatar className="h-24 w-24">
-                            <AvatarImage src="https://www.shutterstock.com/image-vector/circle-line-simple-design-logo-600nw-2174926871.jpg" alt="profile" />
-                        </Avatar>
-                        <div>
-                            <h1 className='font-medium text-xl'>{user?.fullname}</h1>
-                            <p>{user?.profile?.bio}</p>
+            <main className="flex-1 mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+                {/* Profile Card */}
+                <section className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                        <div className="flex items-center gap-4">
+                            <Avatar className="h-20 w-20 border border-border">
+                                <AvatarImage
+                                    src={user?.profile?.profilePhoto}
+                                    alt={user?.fullname}
+                                />
+                                <AvatarFallback className="bg-primary/15 text-primary text-xl font-serif font-semibold">
+                                    {getInitials(user?.fullname)}
+                                </AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <h1 className="font-serif text-2xl sm:text-3xl font-semibold">
+                                    {user?.fullname}
+                                </h1>
+                                <p className="text-sm text-muted-foreground mt-1">
+                                    {user?.profile?.bio || "Add a short bio to introduce yourself"}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 self-start">
+                            <Link to="/saved">
+                                <Button variant="outline" size="sm" className="rounded-full gap-1.5">
+                                    <Bookmark className="h-3.5 w-3.5" />
+                                    Saved ({user?.savedJobs?.length || 0})
+                                </Button>
+                            </Link>
+                            <Button
+                                onClick={() => setOpen(true)}
+                                size="sm"
+                                className="rounded-full gap-1.5"
+                            >
+                                <Pen className="h-3.5 w-3.5" />
+                                Edit Profile
+                            </Button>
                         </div>
                     </div>
-                    <Button onClick={() => setOpen(true)} className="text-right" variant="outline"><Pen /></Button>
-                </div>
-                <div className='my-5'>
-                    <div className='flex items-center gap-3 my-2'>
-                        <Mail />
-                        <span>{user?.email}</span>
-                    </div>
-                    <div className='flex items-center gap-3 my-2'>
-                        <Contact />
-                        <span>{user?.phoneNumber}</span>
-                    </div>
-                </div>
-                <div className='my-5'>
-                    <h1>Skills</h1>
-                    <div className='flex items-center gap-1'>
-                        {
-                            user?.profile?.skills.length !== 0 ? user?.profile?.skills.map((item, index) => <Badge key={index}>{item}</Badge>) : <span>NA</span>
-                        }
-                    </div>
-                </div>
-                <div className='grid w-full max-w-sm items-center gap-1.5'>
-                    <Label className="text-md font-bold">Resume</Label>
-                    {
-                        isResume ? <a target='blank' href={user?.profile?.resume} className='text-blue-500 w-full hover:underline cursor-pointer'>{user?.profile?.resumeOriginalName}</a> : <span>NA</span>
-                    }
-                </div>
-            </div>
-            <div className='max-w-4xl mx-auto bg-white rounded-2xl'>
-                <h1 className='font-bold text-lg my-5'>Applied Jobs</h1>
-                {/* Applied Job Table   */}
-                <AppliedJobTable />
-            </div>
-            <UpdateProfileDialog open={open} setOpen={setOpen}/>
-        </div>
-    )
-}
 
-export default Profile
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6 pt-6 border-t border-border/70 text-sm">
+                        <div className="flex items-center gap-2.5 text-muted-foreground">
+                            <Mail className="h-4 w-4 text-primary shrink-0" />
+                            <span className="truncate">{user?.email}</span>
+                        </div>
+                        <div className="flex items-center gap-2.5 text-muted-foreground">
+                            <Contact className="h-4 w-4 text-primary shrink-0" />
+                            <span>{user?.phoneNumber}</span>
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                            <FileText className="h-4 w-4 text-primary shrink-0" />
+                            {user?.profile?.resume ? (
+                                <a
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    href={user.profile.resume}
+                                    className="text-primary font-medium hover:underline inline-flex items-center gap-1 truncate"
+                                >
+                                    {user.profile.resumeOriginalName || "View Resume"}
+                                    <ExternalLink className="h-3 w-3 shrink-0" />
+                                </a>
+                            ) : (
+                                <span className="text-muted-foreground">No resume uploaded</span>
+                            )}
+                        </div>
+                    </div>
+
+                    <div className="mt-6">
+                        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2.5">
+                            Skills
+                        </h2>
+                        <div className="flex flex-wrap gap-2">
+                            {user?.profile?.skills?.length > 0 ? (
+                                user.profile.skills.map((item, idx) => (
+                                    <Badge
+                                        key={idx}
+                                        variant="secondary"
+                                        className="rounded-full px-3 py-1 font-medium"
+                                    >
+                                        {item}
+                                    </Badge>
+                                ))
+                            ) : (
+                                <span className="text-sm text-muted-foreground">
+                                    No skills listed yet — click Edit Profile to add yours.
+                                </span>
+                            )}
+                        </div>
+                    </div>
+                </section>
+
+                {/* Applications Card */}
+                <section className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+                    <div className="flex items-center justify-between mb-5">
+                        <div>
+                            <h2 className="font-serif text-2xl font-semibold">
+                                Applied Roles ({allAppliedJobs?.length || 0})
+                            </h2>
+                            <p className="text-sm text-muted-foreground mt-0.5">
+                                Track decisions and manage pending applications
+                            </p>
+                        </div>
+                    </div>
+                    <AppliedJobTable />
+                </section>
+            </main>
+
+            <UpdateProfileDialog open={open} setOpen={setOpen} />
+            <Footer />
+        </div>
+    );
+};
+
+export default Profile;
