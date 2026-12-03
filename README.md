@@ -4,6 +4,18 @@ A full-stack **MERN (MongoDB, Express.js, React, Node.js)** job portal redesigne
 
 ---
 
+## Live Deployment
+
+| Service | Platform | Live URL |
+| :--- | :--- | :--- |
+| **Frontend Web App** | Vercel | [https://job-portal-lac-theta.vercel.app](https://job-portal-lac-theta.vercel.app) |
+| **Backend API** | Render | [https://jobportal-g7kc.onrender.com](https://jobportal-g7kc.onrender.com) |
+| **API Health Check** | Render | [https://jobportal-g7kc.onrender.com/api/v1/health](https://jobportal-g7kc.onrender.com/api/v1/health) |
+
+> **Note:** The backend runs on Render's free tier and spins down after 15 minutes of inactivity, so the first request after idle time may take ~30–50 seconds while the server wakes up.
+
+---
+
 ## Key Features
 
 ### For Candidates
